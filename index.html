@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MASSAJA — Jurnal Ngulik Harian</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-800">
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">MASSAJA — Jurnal Ngulik Harian</h1>
+          <p id="sync-status" class="text-xs text-amber-700 font-medium">Menyiapkan koneksi...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-open-form" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Catat Ngulik</span>
+        </button>
+        <button id="btn-open-wa" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span class="hidden sm:inline">Salin Rekap WA</span>
+          <span class="sm:hidden">WA</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Horizontal Scrollable Member Tabs -->
+    <div class="border-t border-slate-100 bg-slate-50/70">
+      <nav id="member-tabs" class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- View: Semua Personil (Hari Ini) -->
+    <section id="view-overview" class="space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Progres Semua Personil</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Pilih tanggal untuk melihat siapa yang sudah ngulik hari ini, atau buka halaman masing-masing personil.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="overview-date" class="text-xs font-semibold text-slate-600">Tanggal:</label>
+          <input id="overview-date" type="date" class="text-sm px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <div id="overview-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- View: Dedicated Member Page -->
+    <section id="view-member" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div id="member-avatar" class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 font-extrabold text-lg flex items-center justify-center shrink-0">GS</div>
+            <div>
+              <h2 id="member-page-name" class="text-lg sm:text-xl font-bold text-slate-900">Geasya Asy-Syifa</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Jurnal ngulik pribadi • Bisa dilihat semua anggota MASSAJA</p>
+            </div>
+          </div>
+          <button id="btn-add-member-entry" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span id="btn-add-member-label">Tambah Catatan Ngulik</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 pt-4 border-t border-slate-100">
+          <div class="bg-slate-50 rounded-xl p-3">
+            <div class="text-xs text-slate-500">Total Catatan</div>
+            <div id="member-stat-entries" class="text-xl font-bold text-slate-900 mt-0.5">0</div>
+          </div>
+          <div class="bg-indigo-50 rounded-xl p-3">
+            <div class="text-xs text-indigo-700">Lagu Disentuh</div>
+            <div id="member-stat-songs" class="text-xl font-bold text-indigo-700 mt-0.5">0 / 15</div>
+          </div>
+          <div class="bg-emerald-50 rounded-xl p-3">
+            <div class="text-xs text-emerald-700">Rata-rata Progres</div>
+            <div id="member-stat-avg" class="text-xl font-bold text-emerald-700 mt-0.5">0%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-800">Timeline Ngulik (Terbaru di Atas)</h3>
+          <span class="text-xs text-slate-500">Hari ini, besok &amp; sebelumnya</span>
+        </div>
+        <div id="member-timeline" class="space-y-5"></div>
+      </div>
+
+      <details class="bg-white rounded-2xl border border-slate-200 shadow-sm group" open>
+        <summary class="px-5 py-4 cursor-pointer list-none flex items-center justify-between gap-2 font-bold text-sm text-slate-900 hover:bg-slate-50/80 rounded-2xl transition">
+          <span>Checklist 15 Lagu Wajib UKK MASSAJA</span>
+          <span class="text-xs font-medium text-indigo-600 group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+        <div class="px-5 pb-5 pt-1 border-t border-slate-100">
+          <div id="member-checklist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mt-3"></div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <!-- Modal: Tambah / Edit Catatan Ngulik -->
+  <div id="modal-entry" class="fixed inset-0 z-50 hidden bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="sticky top-0 bg-white px-5 py-4 border-b border-slate-100 flex items-center justify-between z-10">
+        <div>
+          <h3 id="modal-entry-title" class="text-base font-bold text-slate-900">Catat Ngulik Harian</h3>
+          <p class="text-xs text-slate-500">Otomatis masuk ke halaman personil yang dipilih.</p>
+        </div>
+        <button id="btn-close-entry" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="entry-form" class="p-5 space-y-4">
+        <input type="hidden" id="edit-entry-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="input-date" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
+            <input id="input-date" type="date" required class="w-full text-sm px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="input-member" class="block text-xs font-semibold text-slate-700 mb-1">Personil</label>
+            <select id="input-member" required class="w-full text-sm px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+        </div>
+
+        <div>
+          <label for="input-song" class="block text-xs font-semibold text-slate-700 mb-1">Lagu (15 Songlist Wajib UKK)</label>
+          <select id="input-song" required class="w-full text-sm px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Fokus (bisa pilih lebih dari satu)</label>
+          <div id="focus-chips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div>
+          <label for="input-status" class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+          <select id="input-status" class="w-full text-sm px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="Baru Mulai">Baru Mulai</option>
+            <option value="Lagi Diulik" selected>Lagi Diulik</option>
+            <option value="Aman / Ready">Aman / Ready</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="input-progress" class="text-xs font-semibold text-slate-700">Progres (%)</label>
+            <span id="progress-display" class="text-xs font-bold text-indigo-600">70%</span>
+          </div>
+          <input id="input-progress" type="range" min="0" max="100" step="5" value="70" class="w-full accent-indigo-600" />
+        </div>
+
+        <div>
+          <label for="input-notes" class="block text-xs font-semibold text-slate-700 mb-1">Catatan Progres</label>
+          <textarea id="input-notes" rows="2" placeholder="Contoh: 70% hafal bagan, tinggal rapihin detail nadanya" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+
+        <div>
+          <label for="input-obstacle" class="block text-xs font-semibold text-slate-700 mb-1">Kendala</label>
+          <input id="input-obstacle" type="text" placeholder="Contoh: perpindahan nada di bagian akhir reff" class="w-full text-sm px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Foto Bukti Ngulik (opsional)</label>
+          <label for="input-photo" class="flex flex-col items-center justify-center gap-1.5 w-full px-4 py-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-indigo-50/40 hover:border-indigo-300 cursor-pointer transition text-center">
+            <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+            </svg>
+            <span class="text-xs font-semibold text-slate-700">Pilih foto dari galeri / kamera</span>
+            <span class="text-[11px] text-slate-400">Otomatis dikompres agar sinkron ringan</span>
+            <input id="input-photo" type="file" accept="image/*" class="hidden" />
+          </label>
+
+          <div id="photo-preview-wrap" class="hidden relative mt-2.5 rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+            <img id="photo-preview-img" src="" alt="Preview bukti ngulik" class="w-full max-h-56 object-cover" />
+            <button id="btn-remove-photo" type="button" class="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-rose-600 text-white text-[11px] font-semibold transition">
+              Hapus Foto
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="input-link" class="block text-xs font-semibold text-slate-700 mb-1">Link Referensi / Rekaman</label>
+          <input id="input-link" type="url" placeholder="https://youtu.be/..." class="w-full text-sm px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="btn-cancel-entry" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">Simpan Catatan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Lightbox Foto -->
+  <div id="modal-lightbox" class="fixed inset-0 z-50 hidden bg-slate-950/90 flex items-center justify-center p-4">
+    <button id="btn-close-lightbox" type="button" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+    <img id="lightbox-img" src="" alt="Bukti ngulik" class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl object-contain" />
+  </div>
+
+  <!-- Modal: Salin Rekap WA -->
+  <div id="modal-wa" class="fixed inset-0 z-50 hidden bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Salin Rekap WhatsApp</h3>
+          <p id="wa-modal-subtitle" class="text-xs text-slate-500">Siap tempel ke grup WA band.</p>
+        </div>
+        <button id="btn-close-wa" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3">
+        <textarea id="wa-preview" rows="13" readonly class="w-full text-xs font-mono p-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 focus:outline-none"></textarea>
+        <div class="flex justify-end gap-2">
+          <button id="btn-copy-wa-confirm" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm">Salin ke Clipboard</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // GANTI DENGAN firebaseConfig DARI FIREBASE CONSOLE
+    const FIREBASE_CONFIG = {
+      apiKey: "ISI_API_KEY",
+      authDomain: "ISI_AUTH_DOMAIN",
+      projectId: "ISI_PROJECT_ID",
+      storageBucket: "ISI_STORAGE_BUCKET",
+      messagingSenderId: "ISI_SENDER_ID",
+      appId: "ISI_APP_ID"
+    };
+
+    const BAND_ROOM = "massaja-ukk-2027";
+    const STORAGE_KEY = "massaja_jurnal_ngulik_v3";
+    const DEFAULT_DATE = "2026-12-28";
+
+    const MEMBERS = [
+      "Raihan Surya Putra",
+      "Khumayra Putri Hamidah",
+      "Muhammad Irsyad Fauzan",
+      "Lakshmi Ira Nuala",
+      "Muhammad Abi Putera S",
+      "Geasya Asy-Syifa",
+      "Rahma Melinda",
+      "Nabila Fitria Ramadhani"
+    ];
+
+    const SONGS = [
+      "Intro Opening Band",
+      "Lagu Single Band",
+      "Peterpan - Topeng",
+      "Berharap Tak Berpisah - Reza Artamevia",
+      "Bali",
+      "Tohpati - Maestro",
+      "The Bakuucakar - Rame-rame & Timur",
+      "Phil Collins - Against All Odds",
+      "Queen - Bohemian Rhapsody",
+      "Dream Theater - Under Glass Moon",
+      "Pangeran Cinta - Dewa19",
+      "TOTO - Africa & Rossana",
+      "Kau - Candra Darusman",
+      "Wakuncar - Camelia Malik",
+      "Tower Of Power - Soul with a Capital S"
+    ];
+
+    const FOCUS_OPTIONS = ["Intro", "Verse", "Chorus", "Solo", "Chord", "Rhythm", "Vokal"];
+
+    const SEED_REPORTS = [
+      {
+        id: "seed-geasya-kau-20261228",
+        date: "2026-12-28",
+        member: "Geasya Asy-Syifa",
+        song: "Kau - Candra Darusman",
+        focus: ["Chorus", "Vokal"],
+        status: "Lagi Diulik",
+        progress: 70,
+        notes: "70% hafal bagan, tinggal rapihin detail nadanya",
+        obstacle: "perpindahan nada di bagian akhir reff",
+        link: "https://youtu.be/132He6jT3K4?si=_3VuiSpUhtxxe-3p",
+        photo: "",
+        updatedAt: Date.now()
+      }
+    ];
+
+    function loadLocalReports() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [...SEED_REPORTS];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...SEED_REPORTS];
+      } catch {
+        return [...SEED_REPORTS];
+      }
+    }
+
+    function saveLocalReports(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch {
+        showToast("Memori browser penuh untuk foto lokal.");
+      }
+    }
+
+    function compressImageFile(file, maxWidth = 720, quality = 0.68) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Gagal membaca file"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("File bukan gambar valid"));
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const state = {
+      activeTab: "ALL",
+      overviewDate: DEFAULT_DATE,
+      reports: loadLocalReports(),
+      currentPhotoData: "",
+      cloudReady: false,
+      db: null
+    };
+
+    const el = {
+      syncStatus: document.getElementById("sync-status"),
+      memberTabs: document.getElementById("member-tabs"),
+      viewOverview: document.getElementById("view-overview"),
+      viewMember: document.getElementById("view-member"),
+      overviewDate: document.getElementById("overview-date"),
+      overviewGrid: document.getElementById("overview-grid"),
+      memberAvatar: document.getElementById("member-avatar"),
+      memberPageName: document.getElementById("member-page-name"),
+      btnAddMemberEntry: document.getElementById("btn-add-member-entry"),
+      btnAddMemberLabel: document.getElementById("btn-add-member-label"),
+      memberStatEntries: document.getElementById("member-stat-entries"),
+      memberStatSongs: document.getElementById("member-stat-songs"),
+      memberStatAvg: document.getElementById("member-stat-avg"),
+      memberTimeline: document.getElementById("member-timeline"),
+      memberChecklist: document.getElementById("member-checklist"),
+      btnOpenForm: document.getElementById("btn-open-form"),
+      modalEntry: document.getElementById("modal-entry"),
+      modalEntryTitle: document.getElementById("modal-entry-title"),
+      btnCloseEntry: document.getElementById("btn-close-entry"),
+      btnCancelEntry: document.getElementById("btn-cancel-entry"),
+      entryForm: document.getElementById("entry-form"),
+      editEntryId: document.getElementById("edit-entry-id"),
+      inputDate: document.getElementById("input-date"),
+      inputMember: document.getElementById("input-member"),
+      inputSong: document.getElementById("input-song"),
+      focusChips: document.getElementById("focus-chips"),
+      inputStatus: document.getElementById("input-status"),
+      inputProgress: document.getElementById("input-progress"),
+      progressDisplay: document.getElementById("progress-display"),
+      inputNotes: document.getElementById("input-notes"),
+      inputObstacle: document.getElementById("input-obstacle"),
+      inputPhoto: document.getElementById("input-photo"),
+      photoPreviewWrap: document.getElementById("photo-preview-wrap"),
+      photoPreviewImg: document.getElementById("photo-preview-img"),
+      btnRemovePhoto: document.getElementById("btn-remove-photo"),
+      inputLink: document.getElementById("input-link"),
+      modalLightbox: document.getElementById("modal-lightbox"),
+      lightboxImg: document.getElementById("lightbox-img"),
+      btnCloseLightbox: document.getElementById("btn-close-lightbox"),
+      btnOpenWa: document.getElementById("btn-open-wa"),
+      modalWa: document.getElementById("modal-wa"),
+      waModalSubtitle: document.getElementById("wa-modal-subtitle"),
+      btnCloseWa: document.getElementById("btn-close-wa"),
+      waPreview: document.getElementById("wa-preview"),
+      btnCopyWaConfirm: document.getElementById("btn-copy-wa-confirm"),
+      toast: document.getElementById("toast")
+    };
+
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.remove("hidden");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.toast.classList.add("hidden"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getInitials(name) {
+      return name.split(" ").filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+    }
+
+    function getShortName(name) {
+      const parts = name.split(" ");
+      return parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : name;
+    }
+
+    function formatDateIndo(dateStr) {
+      if (!dateStr) return "Tanpa Tanggal";
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      if (isNaN(dt.getTime())) return dateStr;
+      return dt.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === "Aman / Ready") return "bg-emerald-50 text-emerald-700 border-emerald-200";
+      if (status === "Baru Mulai") return "bg-rose-50 text-rose-700 border-rose-200";
+      return "bg-amber-50 text-amber-700 border-amber-200";
+    }
+
+    function getProgressBarClass(status) {
+      if (status === "Aman / Ready") return "bg-emerald-500";
+      if (status === "Baru Mulai") return "bg-rose-500";
+      return "bg-indigo-600";
+    }
+
+    function setPhotoPreview(dataUrl) {
+      state.currentPhotoData = dataUrl || "";
+      if (state.currentPhotoData) {
+        el.photoPreviewImg.src = state.currentPhotoData;
+        el.photoPreviewWrap.classList.remove("hidden");
+      } else {
+        el.photoPreviewImg.src = "";
+        el.photoPreviewWrap.classList.add("hidden");
+        el.inputPhoto.value = "";
+      }
+    }
+
+    function populateDropdowns() {
+      el.inputMember.innerHTML = MEMBERS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
+      el.inputSong.innerHTML = SONGS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+    }
+
+    function renderTabs() {
+      const allActive = state.activeTab === "ALL";
+      const tabsHtml = [
+        `<button type="button" data-tab="ALL" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${
+          allActive ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
+        }">Semua Personil (Hari Ini)</button>`,
+        ...MEMBERS.map(m => {
+          const active = state.activeTab === m;
+          const count = state.reports.filter(r => r.member === m).length;
+          return `
+            <button type="button" data-tab="${escapeHtml(m)}" class="tab-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${
+              active ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
+            }">
+              <span>${escapeHtml(getShortName(m))}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                active ? "bg-white/20 text-white" : count > 0 ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-400"
+              }">${count}</span>
+            </button>
+          `;
+        })
+      ].join("");
+
+      el.memberTabs.innerHTML = tabsHtml;
+      el.memberTabs.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeTab = btn.dataset.tab;
+          render();
+        });
+      });
+    }
+
+    function renderOverview() {
+      el.overviewDate.value = state.overviewDate;
+      el.overviewGrid.innerHTML = MEMBERS.map(member => {
+        const memberReports = state.reports
+          .filter(r => r.member === member)
+          .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.updatedAt || 0) - (a.updatedAt || 0));
+        const todayReport = memberReports.find(r => r.date === state.overviewDate);
+        const latest = todayReport || memberReports[0] || null;
+        const isToday = Boolean(todayReport);
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3.5 hover:border-indigo-300 transition">
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl ${isToday ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-500"} font-bold text-xs flex items-center justify-center shrink-0">
+                  ${getInitials(member)}
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(member)}</h3>
+                  <div class="text-[11px] ${isToday ? "text-emerald-600 font-semibold" : "text-slate-400"}">
+                    ${isToday ? "✓ Sudah setor hari ini" : latest ? `Terakhir: ${escapeHtml(latest.date)}` : "Belum ada catatan"}
+                  </div>
+                </div>
+              </div>
+
+              ${latest ? `
+                <div class="bg-slate-50 rounded-xl p-3 space-y-2 border border-slate-100">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getStatusBadgeClass(latest.status)}">${escapeHtml(latest.status)}</span>
+                    <span class="text-xs font-bold text-slate-700">${Number(latest.progress) || 0}%</span>
+                  </div>
+                  <div class="text-xs font-bold text-slate-900 leading-snug">${escapeHtml(latest.song)}</div>
+                  <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div class="h-full ${getProgressBarClass(latest.status)} rounded-full" style="width:${Math.min(100, Math.max(0, Number(latest.progress) || 0))}%"></div>
+                  </div>
+                </div>
+              ` : `
+                <div class="bg-slate-50/70 rounded-xl p-3.5 border border-dashed border-slate-200 text-center text-xs text-slate-400">
+                  Belum mengisi laporan ngulik.
+                </div>
+              `}
+            </div>
+            <button type="button" data-open-member="${escapeHtml(member)}" class="btn-open-member w-full py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold transition">
+              Buka Halaman
+            </button>
+          </article>
+        `;
+      }).join("");
+
+      el.overviewGrid.querySelectorAll(".btn-open-member").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeTab = btn.dataset.openMember;
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    function renderMemberPage(member) {
+      el.memberAvatar.textContent = getInitials(member);
+      el.memberPageName.textContent = member;
+      el.btnAddMemberLabel.textContent = `+ Tambah Catatan Ngulik ${getShortName(member)}`;
+
+      const entries = state.reports
+        .filter(r => r.member === member)
+        .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      const uniqueSongs = new Set(entries.map(r => r.song));
+      const avg = entries.length ? Math.round(entries.reduce((sum, r) => sum + (Number(r.progress) || 0), 0) / entries.length) : 0;
+
+      el.memberStatEntries.textContent = entries.length;
+      el.memberStatSongs.textContent = `${uniqueSongs.size} / ${SONGS.length}`;
+      el.memberStatAvg.textContent = `${avg}%`;
+
+      if (!entries.length) {
+        el.memberTimeline.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-3">
+            <p class="text-sm text-slate-600 font-medium">Belum ada catatan ngulik di halaman <strong>${escapeHtml(member)}</strong>.</p>
+            <button type="button" id="btn-empty-add" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">
+              + Catat Ngulik Pertama
+            </button>
+          </div>
+        `;
+        document.getElementById("btn-empty-add")?.addEventListener("click", () => openEntryModal(null, member));
+      } else {
+        const grouped = new Map();
+        entries.forEach(r => {
+          const key = r.date || "Tanpa Tanggal";
+          if (!grouped.has(key)) grouped.set(key, []);
+          grouped.get(key).push(r);
+        });
+
+        el.memberTimeline.innerHTML = Array.from(grouped.entries()).map(([dateKey, items]) => `
+          <div class="space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold">${escapeHtml(formatDateIndo(dateKey))}</span>
+              <span class="text-xs text-slate-400">${items.length} catatan</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              ${items.map(r => `
+                <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <h4 class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(r.song)}</h4>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${getStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${(r.focus || []).map(f => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium">${escapeHtml(f)}</span>`).join("")}
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between text-xs mb-1">
+                      <span class="text-slate-600 font-medium">Progres</span>
+                      <span class="font-bold text-indigo-600">${Number(r.progress) || 0}%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full ${getProgressBarClass(r.status)} rounded-full" style="width:${Math.min(100, Math.max(0, Number(r.progress) || 0))}%"></div>
+                    </div>
+                  </div>
+                  ${r.notes ? `<p class="text-xs text-slate-700 bg-slate-50 rounded-xl p-2.5 leading-relaxed">${escapeHtml(r.notes)}</p>` : ""}
+                  ${r.obstacle && r.obstacle !== "-" ? `<p class="text-xs text-rose-700 bg-rose-50 rounded-xl px-3 py-2"><strong>Kendala:</strong> ${escapeHtml(r.obstacle)}</p>` : ""}
+                  ${r.photo ? `
+                    <button type="button" data-photo-src="${escapeHtml(r.photo)}" class="btn-view-photo block w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100 group">
+                      <img src="${escapeHtml(r.photo)}" alt="Bukti ngulik" class="w-full max-h-52 object-cover group-hover:scale-[1.02] transition" />
+                    </button>
+                  ` : ""}
+                  <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                    ${r.link ? `<a href="${escapeHtml(r.link)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-600 hover:underline">Buka Referensi / Rekaman</a>` : '<span class="text-xs text-slate-400">Tanpa link</span>'}
+                    <div class="flex items-center gap-3">
+                      <button type="button" data-edit-id="${escapeHtml(r.id)}" class="btn-edit text-xs font-semibold text-slate-600 hover:text-indigo-600">Edit</button>
+                      <button type="button" data-del-id="${escapeHtml(r.id)}" class="btn-del text-xs font-semibold text-rose-600 hover:text-rose-800">Hapus</button>
+                    </div>
+                  </div>
+                </article>
+              `).join("")}
+            </div>
+          </div>
+        `).join("");
+
+        el.memberTimeline.querySelectorAll(".btn-edit").forEach(btn => btn.addEventListener("click", () => openEntryModal(btn.dataset.editId)));
+        el.memberTimeline.querySelectorAll(".btn-del").forEach(btn => btn.addEventListener("click", () => deleteEntry(btn.dataset.delId)));
+        el.memberTimeline.querySelectorAll(".btn-view-photo").forEach(btn => btn.addEventListener("click", () => {
+          el.lightboxImg.src = btn.dataset.photoSrc;
+          el.modalLightbox.classList.remove("hidden");
+        }));
+      }
+
+      el.memberChecklist.innerHTML = SONGS.map((song, idx) => {
+        const latest = entries.find(r => r.song === song) || null;
+        return `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${latest ? "border-emerald-200 bg-emerald-50/40" : "border-slate-200 bg-slate-50/60"}">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-900 truncate">${idx + 1}. ${escapeHtml(song)}</div>
+              <div class="text-[11px] ${latest ? "text-emerald-700 font-medium" : "text-slate-400"}">
+                ${latest ? `${Number(latest.progress) || 0}% • ${escapeHtml(latest.status)}` : "Belum disentuh"}
+              </div>
+            </div>
+            <button type="button" data-quick-song="${escapeHtml(song)}" class="btn-quick-song shrink-0 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 text-xs font-semibold text-indigo-600">+ Catat</button>
+          </div>
+        `;
+      }).join("");
+
+      el.memberChecklist.querySelectorAll(".btn-quick-song").forEach(btn => {
+        btn.addEventListener("click", () => openEntryModal(null, member, btn.dataset.quickSong));
+      });
+    }
+
+    function render() {
+      renderTabs();
+      if (state.activeTab === "ALL") {
+        el.viewOverview.classList.remove("hidden");
+        el.viewMember.classList.add("hidden");
+        renderOverview();
+      } else {
+        el.viewOverview.classList.add("hidden");
+        el.viewMember.classList.remove("hidden");
+        renderMemberPage(state.activeTab);
+      }
+    }
+
+    function renderFocusChips(selected = []) {
+      el.focusChips.innerHTML = FOCUS_OPTIONS.map(f => {
+        const active = selected.includes(f);
+        return `<button type="button" data-focus="${f}" class="focus-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+          active ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+        }">${f}</button>`;
+      }).join("");
+      el.focusChips.querySelectorAll(".focus-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          btn.classList.toggle("bg-indigo-600"); btn.classList.toggle("text-white"); btn.classList.toggle("border-indigo-600");
+          btn.classList.toggle("bg-white"); btn.classList.toggle("text-slate-700"); btn.classList.toggle("border-slate-200");
+        });
+      });
+    }
+
+    function openEntryModal(editId = null, presetMember = "", presetSong = "") {
+      populateDropdowns();
+      if (editId) {
+        const existing = state.reports.find(r => r.id === editId);
+        if (!existing) return;
+        el.modalEntryTitle.textContent = "Edit Catatan Ngulik";
+        el.editEntryId.value = existing.id;
+        el.inputDate.value = existing.date || state.overviewDate;
+        el.inputMember.value = existing.member;
+        el.inputSong.value = existing.song;
+        renderFocusChips(existing.focus || []);
+        el.inputStatus.value = existing.status || "Lagi Diulik";
+        el.inputProgress.value = existing.progress ?? 50;
+        el.progressDisplay.textContent = `${el.inputProgress.value}%`;
+        el.inputNotes.value = existing.notes || "";
+        el.inputObstacle.value = existing.obstacle || "";
+        el.inputLink.value = existing.link || "";
+        setPhotoPreview(existing.photo || "");
+      } else {
+        el.modalEntryTitle.textContent = "Catat Ngulik Harian";
+        el.editEntryId.value = "";
+        el.inputDate.value = state.overviewDate || DEFAULT_DATE;
+        el.inputMember.value = presetMember || (state.activeTab !== "ALL" ? state.activeTab : MEMBERS[0]);
+        el.inputSong.value = presetSong || SONGS[0];
+        renderFocusChips(["Chord"]);
+        el.inputStatus.value = "Lagi Diulik";
+        el.inputProgress.value = 50;
+        el.progressDisplay.textContent = "50%";
+        el.inputNotes.value = "";
+        el.inputObstacle.value = "";
+        el.inputLink.value = "";
+        setPhotoPreview("");
+      }
+      el.modalEntry.classList.remove("hidden");
+    }
+
+    async function saveEntry(record) {
+      const idx = state.reports.findIndex(r => r.id === record.id);
+      if (idx >= 0) state.reports[idx] = record;
+      else state.reports.unshift(record);
+      saveLocalReports(state.reports);
+
+      if (state.cloudReady && state.db) {
+        try {
+          await setDoc(doc(state.db, "bands", BAND_ROOM, "reports", record.id), record);
+          showToast(`Tersimpan & sinkron ke semua HP (${getShortName(record.member)})!`);
+          return;
+        } catch (err) {
+          console.error(err);
+          showToast("Tersimpan lokal (cek Firestore Rules / ukuran foto).");
+          return;
+        }
+      }
+      showToast(`Tersimpan lokal di ${getShortName(record.member)}!`);
+    }
+
+    async function deleteEntry(id) {
+      state.reports = state.reports.filter(r => r.id !== id);
+      saveLocalReports(state.reports);
+      if (state.cloudReady && state.db) {
+        try {
+          await deleteDoc(doc(state.db, "bands", BAND_ROOM, "reports", id));
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      render();
+      showToast("Catatan dihapus.");
+    }
+
+    function buildWhatsAppRecap() {
+      if (state.activeTab === "ALL") {
+        const lines = ["🎵 *REKAP NGULIK HARIAN — MASSAJA*", `📅 Tanggal: ${formatDateIndo(state.overviewDate)}`, ""];
+        MEMBERS.forEach(m => {
+          const today = state.reports.filter(r => r.member === m && r.date === state.overviewDate);
+          if (!today.length) lines.push(`• *${m}*: _belum setor_`);
+          else today.forEach(r => {
+            lines.push(`• *${m}* — _${r.song}_ (${r.progress}%, ${r.status})${r.photo ? " 📸" : ""}`);
+            if (r.obstacle && r.obstacle !== "-") lines.push(`  Kendala: ${r.obstacle}`);
+          });
+        });
+        return lines.join("\n");
+      }
+      const member = state.activeTab;
+      const list = state.reports.filter(r => r.member === member).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      const lines = [`🎵 *JURNAL NGULIK — ${member.toUpperCase()}*`, `📊 Total Catatan: ${list.length}`, ""];
+      if (!list.length) lines.push("_Belum ada catatan._");
+      else list.forEach(r => {
+        lines.push(`📅 *${r.date}* — _${r.song}_`);
+        lines.push(`  Fokus: ${(r.focus || []).join(", ") || "-"} | ${r.progress}% (${r.status})${r.photo ? " | Bukti: Ada foto" : ""}`);
+        if (r.notes) lines.push(`  Progres: ${r.notes}`);
+        if (r.obstacle && r.obstacle !== "-") lines.push(`  Kendala: ${r.obstacle}`);
+        if (r.link) lines.push(`  Link: ${r.link}`);
+        lines.push("");
+      });
+      return lines.join("\n");
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); showToast("Rekap WA berhasil disalin!"); }
+      catch { showToast("Gagal menyalin otomatis, salin manual."); }
+      document.body.removeChild(ta);
+    }
+
+    async function initCloud() {
+      if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith("ISI_")) {
+        el.syncStatus.textContent = "Mode Lokal (Isi FIREBASE_CONFIG untuk sync semua HP)";
+        el.syncStatus.className = "text-xs text-amber-700 font-medium";
+        return;
+      }
+      try {
+        const app = initializeApp(FIREBASE_CONFIG);
+        state.db = getFirestore(app);
+        state.cloudReady = true;
+        el.syncStatus.textContent = "Terhubung Real-Time (Semua HP saling lihat)";
+        el.syncStatus.className = "text-xs text-emerald-700 font-semibold";
+
+        const q = query(collection(state.db, "bands", BAND_ROOM, "reports"), orderBy("updatedAt", "desc"));
+        onSnapshot(q, snap => {
+          const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          state.reports = docs;
+          saveLocalReports(docs);
+          render();
+        }, err => {
+          console.error(err);
+          el.syncStatus.textContent = "Cek Firestore Rules / Koneksi";
+          el.syncStatus.className = "text-xs text-rose-700 font-medium";
+        });
+      } catch (err) {
+        console.error(err);
+        el.syncStatus.textContent = "FIREBASE_CONFIG tidak valid";
+        el.syncStatus.className = "text-xs text-rose-700 font-medium";
+      }
+    }
+
+    el.overviewDate.addEventListener("change", () => { state.overviewDate = el.overviewDate.value || DEFAULT_DATE; renderOverview(); });
+    el.btnOpenForm.addEventListener("click", () => openEntryModal());
+    el.btnAddMemberEntry.addEventListener("click", () => openEntryModal(null, state.activeTab));
+    el.btnCloseEntry.addEventListener("click", () => el.modalEntry.classList.add("hidden"));
+    el.btnCancelEntry.addEventListener("click", () => el.modalEntry.classList.add("hidden"));
+    el.inputProgress.addEventListener("input", () => { el.progressDisplay.textContent = `${el.inputProgress.value}%`; });
+
+    el.inputPhoto.addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file);
+        setPhotoPreview(compressed);
+        showToast("Foto bukti siap disimpan!");
+      } catch {
+        showToast("Gagal memproses foto.");
+      }
+    });
+    el.btnRemovePhoto.addEventListener("click", () => setPhotoPreview(""));
+
+    el.btnCloseLightbox.addEventListener("click", () => el.modalLightbox.classList.add("hidden"));
+    el.modalLightbox.addEventListener("click", e => { if (e.target === el.modalLightbox) el.modalLightbox.classList.add("hidden"); });
+
+    el.entryForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      const selectedFocus = Array.from(el.focusChips.querySelectorAll(".focus-chip"))
+        .filter(btn => btn.classList.contains("bg-indigo-600"))
+        .map(btn => btn.dataset.focus);
+
+      const record = {
+        id: el.editEntryId.value || `rep-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        date: el.inputDate.value,
+        member: el.inputMember.value,
+        song: el.inputSong.value,
+        focus: selectedFocus,
+        status: el.inputStatus.value,
+        progress: Number(el.inputProgress.value) || 0,
+        notes: el.inputNotes.value.trim(),
+        obstacle: el.inputObstacle.value.trim() || "-",
+        link: el.inputLink.value.trim(),
+        photo: state.currentPhotoData,
+        updatedAt: Date.now()
+      };
+
+      await saveEntry(record);
+      state.activeTab = record.member;
+      el.modalEntry.classList.add("hidden");
+      render();
+    });
+
+    el.btnOpenWa.addEventListener("click", () => {
+      el.waModalSubtitle.textContent = state.activeTab === "ALL"
+        ? `Rekap semua personil untuk ${formatDateIndo(state.overviewDate)}`
+        : `Rekap jurnal pribadi ${state.activeTab}`;
+      el.waPreview.value = buildWhatsAppRecap();
+      el.modalWa.classList.remove("hidden");
+    });
+    el.btnCloseWa.addEventListener("click", () => el.modalWa.classList.add("hidden"));
+    el.btnCopyWaConfirm.addEventListener("click", () => copyTextToClipboard(el.waPreview.value));
+
+    populateDropdowns();
+    render();
+    initCloud();
+  </script>
+</body>
+</html>
